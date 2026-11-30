@@ -25,7 +25,6 @@ public class UsuarioDAO {
     }
 
     private void inicializarArquivo() {
-
         Path caminho = Paths.get(arquivo);
 
         try {
@@ -33,14 +32,11 @@ public class UsuarioDAO {
                 Files.createFile(caminho);
             }
         } catch (IOException e) {
-            throw new RuntimeException(
-                    "Erro ao inicializar os usuários.", e
-            );
+            throw new RuntimeException("Erro ao inicializar os usuários.", e);
         }
     }
 
     public boolean cadastrar(Usuario usuario) throws IOException {
-
         String nome = usuario.getUsuario().trim();
         String senha = usuario.getSenha();
 
@@ -53,7 +49,6 @@ public class UsuarioDAO {
                 || senha.contains(";")
                 || senha.contains("\n")
                 || senha.contains("\r")) {
-
             return false;
         }
 
@@ -62,7 +57,7 @@ public class UsuarioDAO {
         }
 
         try {
-
+            int id = gerarProximoId();
             String salt = HashSenha.gerarSalt();
             String hash = HashSenha.gerarHash(senha, salt);
 
@@ -71,22 +66,19 @@ public class UsuarioDAO {
                     StandardCharsets.UTF_8,
                     StandardOpenOption.APPEND)) {
 
-                escritor.write(nome + ";" + salt + ";" + hash);
+                escritor.write(id + ";" + nome + ";" + salt + ";" + hash);
                 escritor.newLine();
             }
 
+            usuario.setId(id);
             return true;
 
-        } catch (NoSuchAlgorithmException
-                | InvalidKeySpecException e) {
-
-            throw new IOException(
-                    "Erro ao proteger a senha.", e
-            );
+        } catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
+            throw new IOException("Erro ao proteger a senha.", e);
         }
     }
 
-    public boolean autenticar(String nome, String senha)
+    public Usuario autenticarUsuario(String nome, String senha)
             throws IOException {
 
         nome = nome.trim();
@@ -94,55 +86,84 @@ public class UsuarioDAO {
         if (nome.length() < 4 || nome.length() > 6
                 || senha.isEmpty()
                 || senha.length() != 8) {
-
-            return false;
+            return null;
         }
 
         List<String> linhas = Files.readAllLines(
-                Paths.get(arquivo),
-                StandardCharsets.UTF_8
-        );
+                Paths.get(arquivo), StandardCharsets.UTF_8);
 
         for (String linha : linhas) {
+            String[] dados = linha.split(";", 4);
 
-            String[] dados = linha.split(";", 3);
-
-            if (dados.length == 3 && dados[0].equals(nome)) {
-
+            if (dados.length == 4 && dados[1].equals(nome)) {
                 try {
+                    boolean senhaValida = HashSenha.verificarSenha(
+                            senha, dados[2], dados[3]);
 
-                    return HashSenha.verificarSenha(
-                            senha,
-                            dados[1],
-                            dados[2]
-                    );
+                    if (senhaValida) {
+                        int id = Integer.parseInt(dados[0]);
+
+                        Usuario usuario = new Usuario(nome, senha);
+                        usuario.setId(id);
+
+                        return usuario;
+                    }
 
                 } catch (NoSuchAlgorithmException
                         | InvalidKeySpecException e) {
-
-                    throw new IOException(
-                            "Erro ao verificar a senha.", e
-                    );
+                    throw new IOException("Erro ao verificar a senha.", e);
+                } catch (NumberFormatException e) {
+                    throw new IOException("ID de usuário inválido.", e);
                 }
             }
         }
 
-        return false;
+        return null;
+    }
+
+    public boolean autenticar(String nome, String senha) throws IOException {
+        return autenticarUsuario(nome, senha) != null;
+    }
+
+    private int gerarProximoId() throws IOException {
+        int maiorId = 0;
+
+        List<String> linhas = Files.readAllLines(
+                Paths.get(arquivo), StandardCharsets.UTF_8);
+
+        for (String linha : linhas) {
+            String[] dados = linha.split(";", 4);
+
+            if (dados.length == 4) {
+                try {
+                    int id = Integer.parseInt(dados[0]);
+
+                    if (id > maiorId) {
+                        maiorId = id;
+                    }
+                } catch (NumberFormatException e) {
+                    throw new IOException("ID de usuário inválido.", e);
+                }
+            }
+        }
+
+        if (maiorId == Integer.MAX_VALUE) {
+            throw new IOException("Não há mais IDs disponíveis.");
+        }
+
+        return maiorId + 1;
     }
 
     private boolean usuarioExiste(String nome) throws IOException {
-
         try (BufferedReader leitor = Files.newBufferedReader(
-                Paths.get(arquivo),
-                StandardCharsets.UTF_8)) {
+                Paths.get(arquivo), StandardCharsets.UTF_8)) {
 
             String linha;
 
             while ((linha = leitor.readLine()) != null) {
+                String[] dados = linha.split(";", 4);
 
-                String[] dados = linha.split(";", 3);
-
-                if (dados.length == 3 && dados[0].equals(nome)) {
+                if (dados.length == 4 && dados[1].equals(nome)) {
                     return true;
                 }
             }

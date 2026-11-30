@@ -1,3 +1,4 @@
+
 package br.edu.persistencia;
 
 import java.io.IOException;
@@ -12,29 +13,44 @@ public class TesteUsuarioDAO {
 
         try {
 
-            System.out.println("Login inicial: "
-                    + dao.autenticar("root", "toor"));
+            Usuario primeiroUsuario = new Usuario("hads", "12345678");
 
-            System.out.println("Migracao do usuario antigo: "
-                    + dao.autenticar("teste", "1234"));
+            System.out.println("Cadastro do primeiro usuario: "
+                    + dao.cadastrar(primeiroUsuario));
 
-            System.out.println("Cadastro com usuario vazio: "
-                    + dao.cadastrar(new Usuario("", "1234")));
+            System.out.println("ID do primeiro usuario: "
+                    + primeiroUsuario.getId());
 
-            System.out.println("Cadastro com senha vazia: "
-                    + dao.cadastrar(new Usuario("usuario1", "")));
+            Usuario segundoUsuario = new Usuario("linda", "87654321");
 
-            System.out.println("Cadastro com usuario e senha validos: "
-                    + dao.cadastrar(new Usuario("teste_hash_v02", "123456")));
+            System.out.println("Cadastro do segundo usuario: "
+                    + dao.cadastrar(segundoUsuario));
+
+            System.out.println("ID do segundo usuario: "
+                    + segundoUsuario.getId());
 
             System.out.println("Cadastro duplicado: "
-                    + dao.cadastrar(new Usuario("teste_hash_v02", "123456")));
+                    + dao.cadastrar(new Usuario("hads", "12345678")));
 
-            System.out.println("Login correto: "
-                    + dao.autenticar("teste_hash_v02", "123456"));
+            Usuario usuarioAutenticado =
+                    dao.autenticarUsuario("hads", "12345678");
+
+            if (usuarioAutenticado != null) {
+                System.out.println("Login correto: true");
+                System.out.println("ID recuperado: "
+                        + usuarioAutenticado.getId());
+            } else {
+                System.out.println("Login correto: false");
+            }
 
             System.out.println("Login com senha incorreta: "
-                    + dao.autenticar("teste_hash_v02", "000000"));
+                    + dao.autenticar("hads", "00000000"));
+
+            System.out.println("Cadastro com usuario vazio: "
+                    + dao.cadastrar(new Usuario("", "12345678")));
+
+            System.out.println("Cadastro com senha vazia: "
+                    + dao.cadastrar(new Usuario("teste", "")));
 
         } catch (IOException e) {
 
