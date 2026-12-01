@@ -37,10 +37,11 @@ public class UsuarioDAO {
     }
 
     public boolean cadastrar(Usuario usuario) throws IOException {
+
         String nome = usuario.getUsuario().trim();
         String senha = usuario.getSenha();
 
-        if (nome.length() < 4 || nome.length() > 6
+        if (nome.length() < 4 || nome.length() > 12
                 || senha.trim().isEmpty()
                 || senha.length() != 8
                 || nome.contains(";")
@@ -83,7 +84,7 @@ public class UsuarioDAO {
 
         nome = nome.trim();
 
-        if (nome.length() < 4 || nome.length() > 6
+        if (nome.length() < 4 || nome.length() > 12
                 || senha.isEmpty()
                 || senha.length() != 8) {
             return null;
@@ -93,25 +94,26 @@ public class UsuarioDAO {
                 Paths.get(arquivo), StandardCharsets.UTF_8);
 
         for (String linha : linhas) {
+
             String[] dados = linha.split(";", 4);
 
             if (dados.length == 4 && dados[1].equals(nome)) {
+
                 try {
                     boolean senhaValida = HashSenha.verificarSenha(
                             senha, dados[2], dados[3]);
 
                     if (senhaValida) {
                         int id = Integer.parseInt(dados[0]);
-
                         Usuario usuario = new Usuario(nome, senha);
                         usuario.setId(id);
-
                         return usuario;
                     }
 
                 } catch (NoSuchAlgorithmException
                         | InvalidKeySpecException e) {
                     throw new IOException("Erro ao verificar a senha.", e);
+
                 } catch (NumberFormatException e) {
                     throw new IOException("ID de usuário inválido.", e);
                 }
@@ -126,21 +128,25 @@ public class UsuarioDAO {
     }
 
     private int gerarProximoId() throws IOException {
+
         int maiorId = 0;
 
         List<String> linhas = Files.readAllLines(
                 Paths.get(arquivo), StandardCharsets.UTF_8);
 
         for (String linha : linhas) {
+
             String[] dados = linha.split(";", 4);
 
             if (dados.length == 4) {
+
                 try {
                     int id = Integer.parseInt(dados[0]);
 
                     if (id > maiorId) {
                         maiorId = id;
                     }
+
                 } catch (NumberFormatException e) {
                     throw new IOException("ID de usuário inválido.", e);
                 }
@@ -155,12 +161,14 @@ public class UsuarioDAO {
     }
 
     private boolean usuarioExiste(String nome) throws IOException {
+
         try (BufferedReader leitor = Files.newBufferedReader(
                 Paths.get(arquivo), StandardCharsets.UTF_8)) {
 
             String linha;
 
             while ((linha = leitor.readLine()) != null) {
+
                 String[] dados = linha.split(";", 4);
 
                 if (dados.length == 4 && dados[1].equals(nome)) {

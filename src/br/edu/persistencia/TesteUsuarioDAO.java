@@ -32,6 +32,14 @@ public class TesteUsuarioDAO {
             System.out.println("Cadastro duplicado: "
                     + dao.cadastrar(new Usuario("hads", "12345678")));
 
+            System.out.println("Cadastro com nome de 12 caracteres: "
+                    + dao.cadastrar(
+                            new Usuario("usuario12345", "12345678")));
+
+            System.out.println("Cadastro com nome de 13 caracteres: "
+                    + dao.cadastrar(
+                            new Usuario("usuario123456", "12345678")));
+
             Usuario usuarioAutenticado =
                     dao.autenticarUsuario("hads", "12345678");
 
@@ -42,6 +50,9 @@ public class TesteUsuarioDAO {
             } else {
                 System.out.println("Login correto: false");
             }
+
+            System.out.println("Login com nome de 12 caracteres: "
+                    + dao.autenticar("usuario12345", "12345678"));
 
             System.out.println("Login com senha incorreta: "
                     + dao.autenticar("hads", "00000000"));
