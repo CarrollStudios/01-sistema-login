@@ -6,6 +6,8 @@ import br.edu.modelo.Usuario;
 
 public class Main {
 
+    static int proximoId = 1;
+
     static ArrayList<Usuario> usuarios = new ArrayList<>();
 
     public static void main(String[] args) {
@@ -75,9 +77,13 @@ public class Main {
 
             Usuario novoUsuario = new Usuario(usuario, senha);
 
+            novoUsuario.setId(proximoId);
+            proximoId++;
+
             usuarios.add(novoUsuario);
 
             System.out.println("Cadastro realizado com sucesso!");
+            System.out.println("ID do usuário: " + novoUsuario.getId());
         }
     }
 
@@ -120,6 +126,8 @@ public class Main {
                 if (usuarioEncontrado.getSenha().equals(senhaDigitada)) {
 
                     System.out.println("Login realizado com sucesso.");
+                    System.out.println("Seu ID é: " + usuarioEncontrado.getId());
+
                     return true;
 
                 } else {
