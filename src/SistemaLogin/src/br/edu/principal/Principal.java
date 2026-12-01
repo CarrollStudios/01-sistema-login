@@ -1,14 +1,14 @@
 package br.edu.app;
 
 import java.util.Scanner;
-import java.util.ArrayList;
+import java.io.IOException;
+
 import br.edu.modelo.Usuario;
+import br.edu.persistencia.UsuarioDAO;
 
 public class Main {
 
-    static int proximoId = 1;
-
-    static ArrayList<Usuario> usuarios = new ArrayList<>();
+    static UsuarioDAO dao = new UsuarioDAO();
 
     public static void main(String[] args) {
 
@@ -49,11 +49,30 @@ public class Main {
     }
 
     public static boolean campoVazio(String usuarioDigitado, String senhaDigitada) {
+
         return usuarioDigitado.isEmpty() ||
                senhaDigitada.isEmpty();
     }
 
+    public static boolean usuarioValido(String usuario) {
+
+        return usuario.length() >= 4 &&
+               usuario.length() <= 12 &&
+               !usuario.contains(";") &&
+               !usuario.contains("\n") &&
+               !usuario.contains("\r");
+    }
+
+    public static boolean senhaValida(String senha) {
+
+        return senha.length() == 8 &&
+               !senha.contains(";") &&
+               !senha.contains("\n") &&
+               !senha.contains("\r");
+    }
+
     public static String lerTexto(Scanner sc) {
+
         return sc.nextLine().trim();
     }
 
@@ -69,21 +88,35 @@ public class Main {
 
             System.out.println("Preencha todos os campos!");
 
-        } else if (usuarioExiste(usuario)) {
+        } else if (!usuarioValido(usuario)) {
 
-            System.out.println("Esse usuário já está cadastrado.");
+            System.out.println("O usuário deve ter entre 4 e 12 caracteres.");
+
+        } else if (!senhaValida(senha)) {
+
+            System.out.println("A senha deve ter exatamente 8 caracteres.");
 
         } else {
 
             Usuario novoUsuario = new Usuario(usuario, senha);
 
-            novoUsuario.setId(proximoId);
-            proximoId++;
+            try {
 
-            usuarios.add(novoUsuario);
+                if (dao.cadastrar(novoUsuario)) {
 
-            System.out.println("Cadastro realizado com sucesso!");
-            System.out.println("ID do usuário: " + novoUsuario.getId());
+                    System.out.println("Cadastro realizado com sucesso!");
+                    System.out.println("ID do usuário: " + novoUsuario.getId());
+
+                } else {
+
+                    System.out.println("Esse usuário já está cadastrado.");
+                }
+
+            } catch (IOException e) {
+
+                System.out.println("Erro ao cadastrar usuário.");
+                e.printStackTrace();
+            }
         }
     }
 
@@ -105,36 +138,61 @@ public class Main {
                 continue;
             }
 
+            /*
+             * Inicializa a variável como null porque ainda não sabemos
+             * se o usuário informado existe no arquivo.
+             */
             Usuario usuarioEncontrado = null;
 
-            for (Usuario u : usuarios) {
+            try {
 
-                if (u.getUsuario().equals(usuarioDigitado)) {
+                /*
+                 * Chama o método autenticarUsuario() da classe UsuarioDAO.
+                 * Envia o usuário e a senha digitados.
+                 *
+                 * O DAO consulta o arquivo usuarios.txt e verifica
+                 * se as informações correspondem a uma conta cadastrada.
+                 *
+                 * Se a autenticação for válida, retorna um objeto Usuario.
+                 * Caso contrário, retorna null.
+                 */
+                usuarioEncontrado = dao.autenticarUsuario(
+                    usuarioDigitado,
+                    senhaDigitada
+                );
 
-                    usuarioEncontrado = u;
-                    break;
-                }
+            } catch (IOException e) {
+
+                // Informa que ocorreu um erro durante a consulta ao arquivo.
+                System.out.println("Erro ao consultar os usuários.");
+
+                // Exibe os detalhes técnicos do erro.
+                e.printStackTrace();
+
+                // Encerra o método indicando que a autenticação não foi concluída.
+                return false;
             }
 
+            /*
+              Verifica o resultado da autenticação realizada pelo DAO.
+             */
             if (usuarioEncontrado == null) {
 
+                // Desconta uma tentativa quando os dados são inválidos.
                 tentativas--;
+
                 System.out.println("Usuário ou senha inválidos.");
 
             } else {
 
-                if (usuarioEncontrado.getSenha().equals(senhaDigitada)) {
+                // O DAO confirmou que o usuário e a senha são válidos.
+                System.out.println("Login realizado com sucesso.");
 
-                    System.out.println("Login realizado com sucesso.");
-                    System.out.println("Seu ID é: " + usuarioEncontrado.getId());
+                // Exibe o ID da conta autenticada.
+                System.out.println("Seu ID é: " + usuarioEncontrado.getId());
 
-                    return true;
-
-                } else {
-
-                    tentativas--;
-                    System.out.println("Usuário ou senha inválidos.");
-                }
+                // Retorna true indicando que o login foi realizado.
+                return true;
             }
         }
 
@@ -142,15 +200,4 @@ public class Main {
         return false;
     }
 
-    public static boolean usuarioExiste(String nome) {
-
-        for (Usuario u : usuarios) {
-
-            if (u.getUsuario().equals(nome)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
 }
