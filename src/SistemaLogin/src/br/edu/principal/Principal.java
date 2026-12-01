@@ -1,13 +1,12 @@
-
-package br.edu.principal;
+package br.edu.app;
 
 import java.util.Scanner;
 import java.util.ArrayList;
+import br.edu.modelo.Usuario;
 
-public class Principal {
+public class Main {
 
-    static ArrayList<String> usuarios = new ArrayList<>();
-    static ArrayList<String> senhas = new ArrayList<>();
+    static ArrayList<Usuario> usuarios = new ArrayList<>();
 
     public static void main(String[] args) {
 
@@ -47,8 +46,6 @@ public class Principal {
         }
     }
 
-    // Verificação de campos vazios
-
     public static boolean campoVazio(String usuarioDigitado, String senhaDigitada) {
         return usuarioDigitado.isEmpty() ||
                senhaDigitada.isEmpty();
@@ -57,8 +54,6 @@ public class Principal {
     public static String lerTexto(Scanner sc) {
         return sc.nextLine().trim();
     }
-
-    // Método de cadastro
 
     public static void cadastrar(Scanner sc) {
 
@@ -72,20 +67,19 @@ public class Principal {
 
             System.out.println("Preencha todos os campos!");
 
-        } else if (usuarios.contains(usuario)) {
+        } else if (usuarioExiste(usuario)) {
 
             System.out.println("Esse usuário já está cadastrado.");
 
         } else {
 
-            usuarios.add(usuario);
-            senhas.add(senha);
+            Usuario novoUsuario = new Usuario(usuario, senha);
+
+            usuarios.add(novoUsuario);
 
             System.out.println("Cadastro realizado com sucesso!");
         }
     }
-
-    // Método de autenticação
 
     public static boolean autenticar(Scanner sc) {
 
@@ -103,26 +97,52 @@ public class Principal {
 
                 System.out.println("Preencha todos os campos!");
                 continue;
+            }
 
-            } //fecha if
-            int posicao = usuarios.indexOf(usuarioDigitado);
-            
-            if (posicao == -1) {
+            Usuario usuarioEncontrado = null;
+
+            for (Usuario u : usuarios) {
+
+                if (u.getUsuario().equals(usuarioDigitado)) {
+
+                    usuarioEncontrado = u;
+                    break;
+                }
+            }
+
+            if (usuarioEncontrado == null) {
+
                 tentativas--;
                 System.out.println("Usuário ou senha inválidos.");
-                } else {
-                    if (senhas.get(posicao).equals(senhaDigitada)) {
-                        System.out.println("Login realizado com sucesso.");
-                        return true;
-                        } else {
-                            tentativas--;
-                            System.out.println("Usuário ou senha inválidos.");
-                            }
-                    }
 
-        } //fecha o while
+            } else {
+
+                if (usuarioEncontrado.getSenha().equals(senhaDigitada)) {
+
+                    System.out.println("Login realizado com sucesso.");
+                    return true;
+
+                } else {
+
+                    tentativas--;
+                    System.out.println("Usuário ou senha inválidos.");
+                }
+            }
+        }
+
         System.out.println("Tentativas esgotadas de login.");
         return false;
     }
-}
 
+    public static boolean usuarioExiste(String nome) {
+
+        for (Usuario u : usuarios) {
+
+            if (u.getUsuario().equals(nome)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
