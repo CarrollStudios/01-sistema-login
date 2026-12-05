@@ -2,13 +2,12 @@ package br.edu.app;
 
 import java.util.Scanner;
 import java.io.IOException;
-
 import br.edu.modelo.Usuario;
-import br.edu.persistencia.UsuarioDAO;
+import br.edu.servico.UsuarioService;
 
 public class Main {
 
-    static UsuarioDAO dao = new UsuarioDAO();
+    static UsuarioService service = new UsuarioService();
 
     public static void main(String[] args) {
 
@@ -46,6 +45,8 @@ public class Main {
                     break;
             }
         }
+        
+        sc.close();
     }
 
     public static boolean campoVazio(String usuarioDigitado, String senhaDigitada) {
@@ -101,8 +102,8 @@ public class Main {
             Usuario novoUsuario = new Usuario(usuario, senha);
 
             try {
-
-                if (dao.cadastrar(novoUsuario)) {
+              
+                if (service.cadastrar(novoUsuario)) {
 
                     System.out.println("Cadastro realizado com sucesso!");
                     System.out.println("ID do usuário: " + novoUsuario.getId());
@@ -156,7 +157,7 @@ public class Main {
                  * Se a autenticação for válida, retorna um objeto Usuario.
                  * Caso contrário, retorna null.
                  */
-                usuarioEncontrado = dao.autenticarUsuario(
+                usuarioEncontrado = service.autenticar(
                     usuarioDigitado,
                     senhaDigitada
                 );
@@ -165,9 +166,6 @@ public class Main {
 
                 // Informa que ocorreu um erro durante a consulta ao arquivo.
                 System.out.println("Erro ao consultar os usuários.");
-
-                // Exibe os detalhes técnicos do erro.
-                e.printStackTrace();
 
                 // Encerra o método indicando que a autenticação não foi concluída.
                 return false;
@@ -199,5 +197,6 @@ public class Main {
         System.out.println("Tentativas esgotadas de login.");
         return false;
     }
+    
 
 }
