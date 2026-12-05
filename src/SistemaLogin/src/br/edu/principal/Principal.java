@@ -7,9 +7,21 @@ import br.edu.servico.UsuarioService;
 
 public class Main {
 
-    static UsuarioService service = new UsuarioService();
+    static UsuarioService service;
 
     public static void main(String[] args) {
+        
+        try {
+            
+            service = new UsuarioService();
+            
+            } catch (RuntimeException e) {
+     
+                System.out.println("Não foi possível inicializar o sistema.");
+        System.out.println("Verifique o arquivo de usuários.");
+        
+        return;
+                }
 
         Scanner sc = new Scanner(System.in);
         boolean continuar = true;
@@ -102,7 +114,7 @@ public class Main {
             Usuario novoUsuario = new Usuario(usuario, senha);
 
             try {
-              
+
                 if (service.cadastrar(novoUsuario)) {
 
                     System.out.println("Cadastro realizado com sucesso!");
