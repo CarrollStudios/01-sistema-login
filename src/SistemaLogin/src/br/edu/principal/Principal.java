@@ -102,7 +102,7 @@ public class Main {
             Usuario novoUsuario = new Usuario(usuario, senha);
 
             try {
-
+              
                 if (service.cadastrar(novoUsuario)) {
 
                     System.out.println("Cadastro realizado com sucesso!");
