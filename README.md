@@ -1,4 +1,4 @@
- # 🪐 Carroll Studios
+ # 🪐 Sistema login
 
 **Projeto Final de Programação Orientada a Objetos • IFCE Maranguape • 2026.2 ✦**
 
@@ -10,45 +10,6 @@
 
 ---
 
-## 🪐 Sobre este repositório
-
-O **sistema-login** é um dos três repositórios da organização **Carroll Studios**. Ele funciona como portal de entrada para os aplicativos desenvolvidos pela equipe, realizando a autenticação do usuário e permitindo o acesso à Tela de Seleção dos módulos disponíveis.
-
-O projeto foi desenvolvido como parte da disciplina de Programação Orientada a Objetos do IFCE Campus Maranguape.
-
-## 🎯 Objetivos
-
-- Autenticar o usuário por meio da validação de nome de usuário e senha.
-- Permitir o cadastro de novos usuários.
-- Direcionar o usuário, após o login válido, para a Tela de Seleção.
-- Disponibilizar acesso aos módulos Agenda de Contatos e Projeto Livre.
-- Permitir o retorno à Tela de Login por meio da opção Voltar.
-
-## 💜 Tecnologias utilizadas
-
-![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
-![Swing](https://img.shields.io/badge/Java_Swing-8B5CF6?style=for-the-badge&logo=java&logoColor=white)
-![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
-![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
-
-- **Java:** linguagem de programação utilizada no desenvolvimento do sistema.
-- **Java Swing:** biblioteca utilizada para a construção das interfaces gráficas.
-- **Persistência em arquivo:** armazenamento local das informações dos usuários.
-- **Git e GitHub:** ferramentas utilizadas para controle de versão e organização do desenvolvimento.
-
-## 🚀 Funcionamento do sistema
-
-O Sistema de Login funciona como ponto de entrada para os aplicativos da Carroll Studios.
-
-Seu fluxo principal é composto pelas seguintes etapas:
-
-1. O usuário acessa a Tela de Login.
-2. Informa seu nome de usuário e senha.
-3. O sistema verifica as credenciais cadastradas.
-4. Caso a autenticação seja válida, o usuário é direcionado à Tela de Seleção.
-5. Na Tela de Seleção, poderá acessar os módulos disponíveis ou retornar à tela inicial.
-
-O sistema também prevê o cadastro de novos usuários, permitindo que suas informações sejam utilizadas posteriormente na autenticação.
 
 ## 🌌 Persistência local
 
