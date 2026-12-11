@@ -1,8 +1,12 @@
 package br.edu.telas;
 
 import java.awt.Color;
+import java.io.IOException;
 
 import javax.swing.*;
+
+import br.edu.modelo.Usuario;
+import br.edu.persistencia.UsuarioDAO;
 
 /**
  * Tela de Cadastro do Sistema de Login (front-end da Gih).
@@ -10,13 +14,10 @@ import javax.swing.*;
  * O que ela faz:
  * 1. Mostra os campos de usuário, senha e confirmar senha.
  * 2. Confere as regras combinadas com a Hadassa:
- *    nenhum campo vazio, usuário de 4 a 6 caracteres, senha com exatamente 8
+ *    nenhum campo vazio, usuário de 4 a 12 caracteres, senha com exatamente 8
  *    e a confirmação igual à senha (essa última é só da tela: a UsuarioDAO não confere).
- * 3. Se estiver tudo certo, pede ao back-end para cadastrar.
- *
- * POR ENQUANTO a tela só confere as regras.
- * Quando as classes da Hadassa chegarem na main, o cadastro passa a ser:
- *     dao.cadastrar(new Usuario(usuario, senha))   (da classe UsuarioDAO)
+ * 3. Se estiver tudo certo, pede à UsuarioDAO (da Hadassa) para cadastrar:
+ *    ela grava o usuário no arquivo usuarios.txt, com a senha protegida (hash).
  */
 public class TelaCadastro extends JFrame {
 
@@ -24,6 +25,9 @@ public class TelaCadastro extends JFrame {
     private JPasswordField campoSenha;
     private JPasswordField campoConfirmar;
     private JLabel aviso;
+
+    // Objeto da Hadassa que lê e grava os usuários no arquivo usuarios.txt
+    private final UsuarioDAO dao = new UsuarioDAO();
 
     public TelaCadastro() {
         setTitle("Carroll Studios · Cadastro");
@@ -64,7 +68,7 @@ public class TelaCadastro extends JFrame {
         rotuloUsuario.setBounds(x, 172, largura, 18);
         fundo.add(rotuloUsuario);
 
-        campoUsuario = CampoArredondado.texto("de 4 a 6 caracteres", CampoArredondado.ICONE_PESSOA);
+        campoUsuario = CampoArredondado.texto("de 4 a 12 caracteres", CampoArredondado.ICONE_PESSOA);
         campoUsuario.setBounds(x, 194, largura, 46);
         fundo.add(campoUsuario);
 
@@ -116,8 +120,8 @@ public class TelaCadastro extends JFrame {
             mostrarAviso("preencha todos os campos.");
             return;
         }
-        if (usuario.length() < 4 || usuario.length() > 6) {
-            mostrarAviso("o usuário deve ter entre 4 e 6 caracteres.");
+        if (usuario.length() < 4 || usuario.length() > 12) {
+            mostrarAviso("o usuário deve ter entre 4 e 12 caracteres.");
             return;
         }
         if (senha.length() != 8) {
@@ -132,23 +136,18 @@ public class TelaCadastro extends JFrame {
 
         aviso.setVisible(false);
 
-        // ===== Ligação com o back-end =====
-        // Quando as classes da Hadassa chegarem, este trecho vira:
-        //
-        // try {
-        //     if (dao.cadastrar(new Usuario(usuario, senha))) {
-        //         JOptionPane.showMessageDialog(this, "Conta criada! Agora é só entrar.");
-        //         voltarParaLogin();
-        //     } else {
-        //         mostrarAviso("esse usuário já existe.");
-        //     }
-        // } catch (IOException e) {
-        //     mostrarAviso("erro ao salvar o usuário.");
-        // }
-        JOptionPane.showMessageDialog(this,
-                "Os dados seguem as regras! O cadastro no usuarios.txt\n"
-                + "entra quando as classes da Hadassa chegarem na main.");
-        voltarParaLogin();
+        // ===== Ligação com a persistência (UsuarioDAO da Hadassa) =====
+        try {
+            // Usuario é a classe-modelo da Hadassa: um objeto com usuário e senha
+            if (dao.cadastrar(new Usuario(usuario, senha))) {
+                JOptionPane.showMessageDialog(this, "Conta criada! Agora é só entrar.");
+                voltarParaLogin();
+            } else {
+                mostrarAviso("esse usuário já existe.");
+            }
+        } catch (IOException e) {
+            mostrarAviso("erro ao salvar o usuário.");
+        }
     }
 
     // Fecha esta tela e abre a de login.

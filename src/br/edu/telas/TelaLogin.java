@@ -1,6 +1,10 @@
 package br.edu.telas;
 
+import java.io.IOException;
+
 import javax.swing.*;
+
+import br.edu.persistencia.UsuarioDAO;
 
 /**
  * Tela de Login do Sistema de Login (front-end da Gih).
@@ -8,18 +12,18 @@ import javax.swing.*;
  * O que ela faz:
  * 1. Mostra os campos de usuário e senha.
  * 2. Confere se os campos seguem as regras combinadas com a Hadassa
- *    (usuário de 4 a 6 caracteres, senha com exatamente 8, nenhum campo vazio).
- * 3. Se estiver tudo certo, pergunta ao back-end se o login é válido.
- *
- * POR ENQUANTO a tela só confere as regras.
- * Quando as classes da Hadassa chegarem na main, a conferência passa a ser:
- *     dao.autenticar(usuario, senha)   (da classe UsuarioDAO)
+ *    (usuário de 4 a 12 caracteres, senha com exatamente 8, nenhum campo vazio).
+ * 3. Se estiver tudo certo, pergunta à UsuarioDAO (da Hadassa) se o login é válido:
+ *    ela procura o usuário no arquivo usuarios.txt e confere a senha.
  */
 public class TelaLogin extends JFrame {
 
     private JTextField campoUsuario;
     private JPasswordField campoSenha;
     private JLabel aviso;
+
+    // Objeto da Hadassa que lê e grava os usuários no arquivo usuarios.txt
+    private final UsuarioDAO dao = new UsuarioDAO();
 
     public TelaLogin() {
         setTitle("Carroll Studios · Login");
@@ -64,7 +68,7 @@ public class TelaLogin extends JFrame {
         campoUsuario.setBounds(x, 198, largura, 46);
         fundo.add(campoUsuario);
 
-        JLabel dicaUsuario = Estilo.texto("de 4 a 6 caracteres", 12, Estilo.TEXTO_DICA);
+        JLabel dicaUsuario = Estilo.texto("de 4 a 12 caracteres", 12, Estilo.TEXTO_DICA);
         dicaUsuario.setBounds(x, 248, largura, 16);
         fundo.add(dicaUsuario);
 
@@ -111,8 +115,8 @@ public class TelaLogin extends JFrame {
             return;
         }
 
-        if (usuario.length() < 4 || usuario.length() > 6) {
-            mostrarAviso("o usuário deve ter entre 4 e 6 caracteres.");
+        if (usuario.length() < 4 || usuario.length() > 12) {
+            mostrarAviso("o usuário deve ter entre 4 e 12 caracteres.");
             return;
         }
         if (senha.length() != 8) {
@@ -122,27 +126,18 @@ public class TelaLogin extends JFrame {
 
         aviso.setVisible(false);
 
-        // ===== Ligação com o back-end =====
-        // As classes da Hadassa ainda não estão na main.
-        // Quando chegarem, este trecho vira:
-        //
-        // try {
-        //     if (dao.autenticar(usuario, senha)) {
-        //         new TelaSelecao(usuario).setVisible(true);
-        //         dispose();
-        //     } else {
-        //         mostrarAviso("usuário ou senha incorretos.");
-        //         campoSenha.setText("");
-        //     }
-        // } catch (IOException e) {
-        //     mostrarAviso("erro ao ler os usuários.");
-        // }
-        JOptionPane.showMessageDialog(this,
-                "Os dados seguem as regras! A conferência no usuarios.txt\n"
-                + "entra quando as classes da Hadassa chegarem na main.\n"
-                + "Por enquanto, a Tela de Seleção abre para teste.");
-        new TelaSelecao(usuario).setVisible(true); // provisório, para testar o caminho entre as telas
-        dispose();
+        // ===== Ligação com a persistência (UsuarioDAO da Hadassa) =====
+        try {
+            if (dao.autenticar(usuario, senha)) {
+                new TelaSelecao(usuario).setVisible(true); // login certo: abre a seleção
+                dispose();                                 // e fecha a tela de login
+            } else {
+                mostrarAviso("usuário ou senha incorretos.");
+                campoSenha.setText("");
+            }
+        } catch (IOException e) {
+            mostrarAviso("erro ao ler os usuários.");
+        }
     }
 
     // Chamado quando a pessoa clica em "cadastre-se".
