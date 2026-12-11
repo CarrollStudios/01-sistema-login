@@ -1,2 +1,24 @@
+# Arquivos compilados do Java
+*.class
+bin/
 
-/bin/
+
+# Configurações locais do Eclipse
+.settings/
+.classpath
+.project
+
+# Arquivos temporários
+*.log
+*.tmp
+
+# Configurações do sistema
+.DS_Store
+Thumbs.dbo
+
+
+# Arquivo de persistência local
+usuarios.txt
+
+
+
